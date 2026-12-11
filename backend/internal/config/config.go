@@ -9,9 +9,11 @@ import (
 )
 
 type Config struct {
-	ListenAddr      string
-	DatabaseURL     string
-	ShutdownTimeout time.Duration
+	ListenAddr          string
+	DatabaseURL         string
+	LocalAuth           bool
+	PurchaseMaxInFlight int
+	ShutdownTimeout     time.Duration
 }
 
 func Load() (Config, error) {
@@ -19,7 +21,7 @@ func Load() (Config, error) {
 	if addr == "" {
 		addr = ":8080"
 	}
-	_, port, err := net.SplitHostPort(addr)
+	host, port, err := net.SplitHostPort(addr)
 	if err != nil {
 		return Config{}, fmt.Errorf("invalid LISTEN_ADDR: %w", err)
 	}
@@ -31,5 +33,22 @@ func Load() (Config, error) {
 	if databaseURL == "" {
 		return Config{}, fmt.Errorf("DATABASE_URL is required")
 	}
-	return Config{ListenAddr: addr, DatabaseURL: databaseURL, ShutdownTimeout: 10 * time.Second}, nil
+	localAuth := os.Getenv("ENABLE_LOCAL_AUTH")
+	if localAuth != "" && localAuth != "true" && localAuth != "false" {
+		return Config{}, fmt.Errorf("ENABLE_LOCAL_AUTH must be true or false")
+	}
+	if localAuth == "true" {
+		ip := net.ParseIP(host)
+		if ip == nil || !ip.IsLoopback() {
+			return Config{}, fmt.Errorf("local auth requires a loopback LISTEN_ADDR")
+		}
+	}
+	maxInFlight := 32 // Local starting value; tune from measured capacity.
+	if raw := os.Getenv("PURCHASE_MAX_IN_FLIGHT"); raw != "" {
+		maxInFlight, err = strconv.Atoi(raw)
+		if err != nil || maxInFlight < 1 || maxInFlight > 10000 {
+			return Config{}, fmt.Errorf("PURCHASE_MAX_IN_FLIGHT must be between 1 and 10000")
+		}
+	}
+	return Config{ListenAddr: addr, DatabaseURL: databaseURL, LocalAuth: localAuth == "true", PurchaseMaxInFlight: maxInFlight, ShutdownTimeout: 10 * time.Second}, nil
 }

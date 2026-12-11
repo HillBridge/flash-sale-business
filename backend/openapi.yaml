@@ -1,0 +1,214 @@
+openapi: 3.0.3
+info:
+  title: Flash Sale local demo API
+  version: 0.1.0
+  description: Local testing only. X-Local-User is simulated identity and test-pay does not move money.
+servers:
+  - url: http://127.0.0.1:18081
+paths:
+  /api/v1/sale-events/{id}:
+    get:
+      summary: Query a published or closed event
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Current event and advisory inventory
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '404': { description: Event not found }
+        '503': { description: Database unavailable }
+  /api/v1/orders:
+    post:
+      summary: Reserve one item and create a pending order
+      parameters:
+        - $ref: '#/components/parameters/LocalUser'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_id]
+              additionalProperties: false
+              properties:
+                event_id: { type: string, maxLength: 128 }
+      responses:
+        '200':
+          description: Created order or previously completed request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseResult'
+        '400': { description: Invalid request }
+        '409': { description: Sold out, event unavailable, limit reached, or idempotency conflict }
+        '503': { description: Busy or result uncertain; retry with the same key }
+  /api/v1/purchase-requests:
+    get:
+      summary: Find a purchase result using the original idempotency key
+      description: A 404 can mean no committed record yet; retry the original request using the same key.
+      parameters:
+        - $ref: '#/components/parameters/LocalUser'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Committed request result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseResult'
+        '400': { description: Invalid request }
+        '404': { description: No committed result visible }
+        '503': { description: Database unavailable }
+  /api/v1/orders/{id}:
+    get:
+      summary: Get an order owned by the simulated user
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/LocalUser'
+      responses:
+        '200':
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400': { description: Invalid request }
+        '404': { description: Order missing or not owned by user }
+        '503': { description: Database unavailable }
+  /api/v1/orders/{id}/test-pay:
+    post:
+      summary: Simulate payment for a local order
+      description: Local test only. Does not communicate with a payment provider or move money.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/LocalUser'
+      responses:
+        '200': { description: Paid or already paid }
+        '400': { description: Invalid request }
+        '404': { description: Order missing or not owned by user }
+        '409': { description: Order cannot be paid }
+        '503': { description: Result uncertain; retry the same order }
+  /api/v1/orders/{id}/test-receipt:
+    get:
+      summary: Query a local simulated payment receipt
+      description: Local testing only. Historical paid orders may have no recorded receipt; no historical receipt is fabricated.
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/LocalUser'
+      responses:
+        '200':
+          description: Local receipt state for an order owned by the simulated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocalReceipt'
+        '400': { description: Invalid request }
+        '404': { description: Order missing or not owned by user }
+        '503': { description: Database unavailable }
+  /health/live:
+    get:
+      responses:
+        '200': { description: Process is alive }
+  /health/ready:
+    get:
+      responses:
+        '200': { description: Database and required migration are ready }
+        '503': { description: Dependency not ready }
+  /debug/metrics:
+    get:
+      summary: Local per-process request and database pool metrics
+      description: Available only in local test mode. Counters reset on process restart.
+      responses:
+        '200':
+          description: HTTP counters and database pool statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [http]
+                properties:
+                  http:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        route: { type: string }
+                        method: { type: string }
+                        status: { type: integer }
+                        count: { type: integer, format: int64 }
+                        admission_scope: { type: string, enum: [local, global], description: Present on admission rejections. }
+                        duration_microseconds_total: { type: integer, format: int64 }
+                        latency_buckets:
+                          type: array
+                          description: Cumulative request-duration buckets; null upper_bound_ms means positive infinity.
+                          items:
+                            type: object
+                            required: [upper_bound_ms, count]
+                            properties:
+                              upper_bound_ms: { type: integer, format: int64, nullable: true }
+                              count: { type: integer, format: int64 }
+                  database:
+                    type: object
+                    description: Go database/sql connection pool statistics
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, maxLength: 128 }
+    LocalUser:
+      name: X-Local-User
+      in: header
+      required: true
+      schema: { type: string, maxLength: 128 }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, maxLength: 128 }
+  schemas:
+    Event:
+      type: object
+      required: [id, product_name, price_fen, currency, available_quantity, status, starts_at, ends_at]
+      properties:
+        id: { type: string }
+        product_name: { type: string }
+        price_fen: { type: integer, format: int64 }
+        currency: { type: string, enum: [CNY] }
+        available_quantity: { type: integer, format: int64 }
+        status: { type: string, enum: [upcoming, active, ended] }
+        starts_at: { type: string, format: date-time }
+        ends_at: { type: string, format: date-time }
+    PurchaseResult:
+      type: object
+      required: [status]
+      properties:
+        event_id: { type: string }
+        status: { type: string, enum: [processing, completed, sold_out] }
+        order_id: { type: string }
+    Order:
+      type: object
+      required: [id, event_id, status, amount_fen, currency, created_at, expires_at]
+      properties:
+        id: { type: string }
+        event_id: { type: string }
+        status: { type: string, enum: [pending_payment, paid, cancelled, payment_review] }
+        amount_fen: { type: integer, format: int64 }
+        currency: { type: string, enum: [CNY] }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+    LocalReceipt:
+      type: object
+      required: [state, order_status]
+      properties:
+        state: { type: string, enum: [recorded, not_recorded] }
+        order_status: { type: string, enum: [pending_payment, paid, cancelled, payment_review] }
+        id: { type: string, description: Present only when the local simulated receipt exists. }
+        amount_fen: { type: integer, format: int64 }
+        currency: { type: string, enum: [CNY] }
+        created_at: { type: string, format: date-time }

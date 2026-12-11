@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flash Sale · 限时抢购</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top"><div class="container bar"><a class="brand" href="/">FLASH<span> / </span>SALE</a><span class="badge">LOCAL DEMO</span></div></header>
+  <main class="container">
+    <div class="hero"><p class="eyebrow">THE DROP / 限时开抢</p><h1>好东西，<br><em>值得这一刻。</em></h1><p>一场简单的限时抢购体验。选好你的身份，准备好就出发。</p></div>
+    <div class="grid">
+      <section class="product" aria-label="活动商品">
+        <div class="product-visual"><span class="visual-tag">THE DAILY EDIT</span><div class="visual-type">GOOD<br>THINGS<span>.</span></div><span class="visual-bottom">NO. 01 / FLASH SALE</span></div>
+        <div class="product-content"><div class="product-top"><span class="eyebrow">FEATURED PRODUCT</span><span id="event-status" class="status">正在加载</span></div><h2 id="product-name">限时抢购商品</h2><p class="muted">活动库存实时变化，最终结果以下单反馈为准。</p><div class="price-line"><strong id="price">—</strong><div class="stock">剩余库存 <b id="stock">—</b></div></div><p class="fine" id="event-time">正在获取活动信息</p></div>
+      </section>
+      <section class="checkout" aria-label="抢购操作"><p class="eyebrow">YOUR CHECKOUT</p><h2>准备好了吗？</h2><p class="muted">每个用户限购一件，订单创建后 15 分钟内完成模拟支付。</p>
+        <label for="user-id">模拟用户 ID</label><input id="user-id" maxlength="128" value="demo-user" autocomplete="off"><p class="fine">用于本地体验订单归属，不是真实登录。</p>
+        <button id="buy" class="primary">立即抢购 <span>↗</span></button><button id="recover" class="secondary">查询最近请求</button>
+        <div id="message" class="message" role="status" aria-live="polite">加载活动中…</div>
+        <div id="order" class="order" hidden><div class="order-head"><span class="eyebrow">YOUR ORDER</span><span id="order-status" class="status"></span></div><div class="order-row"><span>订单号</span><b id="order-id"></b></div><div class="order-row"><span>订单金额</span><b id="order-amount"></b></div><div class="order-row"><span>支付截止</span><b id="order-expiry"></b></div><div id="receipt-row" class="order-row" hidden><span>模拟支付记录</span><b id="receipt-id"></b></div><button id="pay" class="pay">模拟支付</button><button id="refresh-order" class="text-button">刷新订单状态 ↗</button></div>
+      </section>
+    </div>
+    <div class="footer-note"><span>01 / LOCAL EXPERIENCE</span><span>此页面仅用于本地演示，不涉及真实支付。</span></div>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

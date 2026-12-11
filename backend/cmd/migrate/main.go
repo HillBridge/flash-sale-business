@@ -24,5 +24,5 @@ func main() {
 	if err := database.Migrate(ctx, db); err != nil {
 		log.Fatal(err)
 	}
-	log.Print("baseline migration applied")
+	log.Print("migrations applied")
 }
