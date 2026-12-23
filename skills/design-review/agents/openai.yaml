@@ -1,0 +1,4 @@
+interface:
+  display_name: "需求与技术方案评审"
+  short_description: "结合代码澄清需求，按风险评审设计，给出验收、实施和回退办法"
+  default_prompt: "用 $design-review 评审这项需求，先核对项目和关键约束，再给出推荐方案、验证方法与回退条件。"
