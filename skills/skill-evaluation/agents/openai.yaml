@@ -1,0 +1,4 @@
+interface:
+  display_name: "研发流程效果评估"
+  short_description: "从规格和实际验收历史统计交付、复核和返工情况，标出缺失样本"
+  default_prompt: "用 $skill-evaluation 按当前项目的验收历史评估流程效果，区分已验证结果、返工和未知项。"

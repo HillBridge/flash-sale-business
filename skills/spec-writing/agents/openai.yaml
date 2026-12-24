@@ -1,0 +1,4 @@
+interface:
+  display_name: "编写需求规格与计划"
+  short_description: "将需求转为有编号的验收条件、技术计划、任务依赖与测试清单"
+  default_prompt: "用 $spec-writing 整理需求边界、可验证的规格、实施批次及其依赖。"

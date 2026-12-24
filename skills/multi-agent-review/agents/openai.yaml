@@ -1,0 +1,4 @@
+interface:
+  display_name: "多 Agent 协作与交叉评审"
+  short_description: "安排可并行的开发任务，隔离写入范围，按同一版本核对两份独立评审"
+  default_prompt: "用 $multi-agent-review 在授权范围内分工，请两位未参与实现的评审者独立检查业务行为及异常风险，并给出证据和分歧。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "代码与业务风险评审"
+  short_description: "只读核对本次变更和既有契约，按影响报告可复现的问题与测试缺口"
+  default_prompt: "用 $code-review 只读审查本次改动，按影响列出有依据的问题及回归建议。"

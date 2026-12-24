@@ -1,0 +1,4 @@
+interface:
+  display_name: "恢复项目进度"
+  short_description: "核对项目规格、任务依赖、当前代码和验收证据，识别过期结果与下一步"
+  default_prompt: "用 $project-resume 核对这个项目的实际进度、待复验项和下一步。"

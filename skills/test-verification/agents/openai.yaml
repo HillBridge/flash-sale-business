@@ -1,0 +1,4 @@
+interface:
+  display_name: "自动化验证与回归"
+  short_description: "从验收条件和改动范围选择测试，区分实际通过、失败、跳过和受阻的检查"
+  default_prompt: "用 $test-verification 核对验收条件并运行适用的自动化测试，报告实际结果和未覆盖风险。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "架构评审"
+  short_description: "评估模块边界、依赖、迁移兼容与失败恢复，给出可验证的改进顺序"
+  default_prompt: "用 $architecture-review 核对本次变更的依赖、兼容性和故障恢复路径，提供带证据的架构评审。"

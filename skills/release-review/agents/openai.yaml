@@ -1,0 +1,4 @@
+interface:
+  display_name: "发布前评审"
+  short_description: "核对候选版本、验收证据、灰度阈值和回退条件，仅给出发布建议"
+  default_prompt: "用 $release-review 根据候选版本和现有证据给出上线建议、停止条件及回退验证，不执行发布。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "项目经验沉淀"
+  short_description: "从已核实的项目证据提炼可复用决策和经验，跟踪适用范围及变更"
+  default_prompt: "用 $knowledge-capture 核对项目中已有的经验，提炼本次可复用的决策与适用条件，先给出草案。"

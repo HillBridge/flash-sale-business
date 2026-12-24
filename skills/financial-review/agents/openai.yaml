@@ -1,0 +1,4 @@
+interface:
+  display_name: "金融业务专项检查"
+  short_description: "检查支付与账务的金额、权限、幂等、状态变化以及对账恢复证据"
+  default_prompt: "用 $financial-review 检查本次资金流程的关键不变量和异常场景，列出证据与缺口。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "功能开发与修复"
+  short_description: "沿真实调用链分批实现需求，保留现有契约，补充回归测试并交接改动"
+  default_prompt: "用 $feature-development 实现这项变更，保留已有行为并验证主要路径和失败场景。"
